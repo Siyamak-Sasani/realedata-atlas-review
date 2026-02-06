@@ -61,7 +61,7 @@ export default function PropertyDetail() {
       console.log('Fetching property details for ID:', listingId);
 
       // Fetch from admin listings endpoint (supports DLD data)
-      const response = await fetch(`http://localhost:8000/api/v1/admin/listings/${listingId}`, {
+      const response = await fetch(`/api/v1/admin/listings/${listingId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
