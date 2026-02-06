@@ -25,7 +25,7 @@ export function AddDeveloperPage() {
       fd.append('active', '1');
       fd.append('trust_score', '8');
 
-      const response = await fetch('http://localhost:8000/api/v1/developers', {
+      const response = await fetch('/api/v1/developers', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`

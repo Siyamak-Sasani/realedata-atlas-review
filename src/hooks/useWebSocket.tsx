@@ -49,8 +49,9 @@ export const useWebSocket = (userId: string): UseWebSocketReturn => {
     }
     
     // Determine WebSocket URL
+    // Uses VITE_WS_HOST env var if set, otherwise falls back to current host
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsHost = window.location.hostname === 'localhost' ? 'localhost:8000' : window.location.host;
+    const wsHost = import.meta.env.VITE_WS_HOST || window.location.host;
     const wsUrl = `${wsProtocol}//${wsHost}/ws/${userId}?token=${token}`;
     
     console.log(`🔌 Connecting to WebSocket: ${wsProtocol}//${wsHost}/ws/${userId}`);
