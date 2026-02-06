@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Video, ExternalLink, Search, Play, TrendingUp, Home, MapPin, Loader2 } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface VideoRecommendation {
   id: string;
@@ -47,7 +48,7 @@ export const VideoDiscoveryModal: React.FC<VideoDiscoveryModalProps> = ({
     setError(null);
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/video-discovery', {
         method: 'POST',
         headers: {

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Loader2, Download, RefreshCw, TrendingUp, Calendar, DollarSign, Clock } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface SoldProperty {
   id: string;
@@ -49,7 +50,7 @@ export default function SoldPropertiesDashboard() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const headers = { Authorization: `Bearer ${token}` };
 
       // Load stats and properties in parallel
@@ -77,7 +78,7 @@ export default function SoldPropertiesDashboard() {
   const startEnrichment = async () => {
     try {
       setEnriching(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await axios.post(
         '/api/v1/sold-properties/enrich-all',
         {},

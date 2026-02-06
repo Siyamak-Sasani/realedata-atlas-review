@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 export const useBulkOperations = () => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -41,7 +42,7 @@ export const useBulkOperations = () => {
     setIsLoading(true);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await axios.post(
         '/api/admin/properties/bulk-delete',
         selectedIds,
@@ -79,7 +80,7 @@ export const useBulkOperations = () => {
     setIsLoading(true);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await axios.post(
         '/api/admin/properties/bulk-edit',
         {

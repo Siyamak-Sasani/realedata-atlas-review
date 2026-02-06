@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface Building {
   id: number;
@@ -56,7 +57,7 @@ export default function BuildingsList() {
   const loadProjectAndBuildings = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       // Load project details
       const projectRes = await fetch(`/api/v1/admin/projects/${projectId}`, {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 import {
   Loader2,
   BarChart3,
@@ -134,7 +135,7 @@ export default function AnalyticsAPI() {
 
   const loadEndpointsList = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await axios.get('/api/v1/analytics/endpoints', {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -157,7 +158,7 @@ export default function AnalyticsAPI() {
     }));
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       let url = endpoint.path;
 
       // Add default params for certain endpoints

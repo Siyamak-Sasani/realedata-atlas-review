@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface CategoryResult {
   raw: string;
@@ -28,7 +29,7 @@ export default function FileCategorizer() {
 
   const fetchSortingBank = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/sorting-bank', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -53,7 +54,7 @@ export default function FileCategorizer() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/categorize-file', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },

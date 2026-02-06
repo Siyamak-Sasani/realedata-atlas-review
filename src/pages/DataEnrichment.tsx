@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { DollarSign, Calendar, MapPin, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface DataStats {
   total_properties: number;
@@ -45,7 +46,7 @@ export default function DataEnrichment() {
 
   const fetchStats = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const { data } = await axios.get('/api/v1/admin/stats/enrichment', {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -68,7 +69,7 @@ export default function DataEnrichment() {
     console.log('Starting ROI calculation...');
     setProcessingROI(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       if (!token) {
         toast.error('Not authenticated. Please log in again.');
         return;
@@ -93,7 +94,7 @@ export default function DataEnrichment() {
     console.log('Starting handover date extraction...');
     setProcessingHandover(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       if (!token) {
         toast.error('Not authenticated. Please log in again.');
         return;
@@ -117,7 +118,7 @@ export default function DataEnrichment() {
   const startGeocoding = async () => {
     setProcessingGeocode(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const { data } = await axios.post(
         '/api/v1/admin/start-geocoding-batch',
         { batch_size: 100 },
@@ -144,7 +145,7 @@ export default function DataEnrichment() {
     if (!geocodeTask?.task_id) return;
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const { data } = await axios.get(
         `/api/v1/admin/tasks/${geocodeTask.task_id}`,
         { headers: { Authorization: `Bearer ${token}` } }
@@ -174,7 +175,7 @@ export default function DataEnrichment() {
     setShowQualityModal(true);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       if (!token) {
         toast.error('Not authenticated. Please log in again.');
         setShowQualityModal(false);

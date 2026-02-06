@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BarChart3, TrendingUp, Building2, DollarSign, Users, Activity, Download, RefreshCw } from 'lucide-react';
 import { BusinessOverviewSkeleton } from '../components/SkeletonLoader';
 import { ContextualTip } from '../components/ContextualTip';
+import { getToken } from '../utils/auth';
 
 interface BusinessMetrics {
   total_active_listings: number;
@@ -43,7 +44,7 @@ const BusinessOverview: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const headers = { Authorization: `Bearer ${token}` };
 
       // OPTIMIZED: Single API call instead of 3 separate requests (66% reduction)

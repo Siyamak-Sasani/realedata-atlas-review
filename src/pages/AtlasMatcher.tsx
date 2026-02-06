@@ -3,6 +3,7 @@ import { Loader2, Search, MapPin, Bed, Bath, Square, DollarSign, TrendingUp, Clo
 import toast from 'react-hot-toast';
 import { apiService } from '../services/api';
 import type { GroupedAreas, DubaiArea } from '../types';
+import { getToken } from '../utils/auth';
 
 interface BuyerRequirements {
   budget_min: number;
@@ -189,7 +190,7 @@ const AtlasMatcher: React.FC = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+          'Authorization': `Bearer ${getToken() || ''}`
         },
         body: JSON.stringify(finalRequirements),
         signal: controller.signal

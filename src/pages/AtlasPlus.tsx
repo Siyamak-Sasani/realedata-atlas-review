@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface AtlasReview {
   id: number;
@@ -61,7 +62,7 @@ export default function AtlasPlus() {
 
   const loadReviews = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/devops/atlas/reviews', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -94,7 +95,7 @@ export default function AtlasPlus() {
   const loadUploads = async () => {
     try {
       setUploadsLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/devops/atlas/uploads?limit=50', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -114,7 +115,7 @@ export default function AtlasPlus() {
   const triggerReview = async () => {
     setTriggering(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/devops/atlas/reviews/trigger', {
         method: 'POST',
         headers: {
@@ -163,7 +164,7 @@ export default function AtlasPlus() {
     setUploadResult(null);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const results = [];
 
       // Upload files one at a time (backend accepts single file)
@@ -671,7 +672,7 @@ export default function AtlasPlus() {
                           <button
                             onClick={async () => {
                               try {
-                                const token = localStorage.getItem('token');
+                                const token = getToken();
                                 const response = await fetch(`/api/v1/devops/atlas/reviews/${review.review_id}`, {
                                   headers: { 'Authorization': `Bearer ${token}` }
                                 });

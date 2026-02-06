@@ -5,6 +5,7 @@ import { AddDeveloperPage } from './pages/AddDeveloperPage';
 import { DevelopersPage } from './pages/DevelopersPage';
 import NotificationsPanel from './components/NotificationsPanel';
 import toast, { Toaster } from 'react-hot-toast';
+import { getToken, setToken, removeToken } from './utils/auth';
 
 // Lazy load heavy pages for better performance
 const BusinessOverview = lazy(() => import('./pages/BusinessOverview'));
@@ -37,7 +38,7 @@ const AnalyticsAPI = lazy(() => import('./pages/AnalyticsAPI'));
 // Real auth context using backend JWT
 function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return !!localStorage.getItem('token');
+    return !!getToken();
   });
 
   const login = async (password: string) => {
@@ -59,7 +60,7 @@ function useAuth() {
       console.log('Login successful:', data.message);
       
       // Store JWT token in localStorage
-      localStorage.setItem('token', data.token);
+      setToken(data.token);
       setIsAuthenticated(true);
       return true;
       
@@ -71,7 +72,7 @@ function useAuth() {
   };
 
   const logout = async () => {
-    localStorage.removeItem('token');
+    removeToken();
     setIsAuthenticated(false);
   };
 
@@ -122,7 +123,7 @@ function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) 
 
   // Get user ID from token for WebSocket connection
   const getUserId = () => {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     if (!token) return '';
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
@@ -316,7 +317,7 @@ function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) 
 function MobileTopBar({ onMenuClick }: { onMenuClick: () => void }) {
   // Get user ID from token for WebSocket connection
   const getUserId = () => {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     if (!token) return '';
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));

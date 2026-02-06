@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { apiService } from '../services/api';
 import type { Developer } from '../types';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 export function DevelopersPage() {
   const location = useLocation();
@@ -47,7 +48,7 @@ export function DevelopersPage() {
 
   const addMutation = useMutation({
     mutationFn: async (data: typeof addForm) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('name', data.name);
       formData.append('tier', data.tier);
@@ -83,7 +84,7 @@ export function DevelopersPage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/developers/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -147,7 +148,7 @@ export function DevelopersPage() {
     }
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/developers/merge', {
         method: 'POST',
         headers: {
@@ -189,7 +190,7 @@ export function DevelopersPage() {
     try {
       setScraping(true);
       setScrapeResults(null);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       const response = await fetch('/api/v1/admin/scrape/top-developers', {
         method: 'POST',
@@ -215,7 +216,7 @@ export function DevelopersPage() {
 
   const handleImportListings = async (properties: any) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       const response = await fetch('/api/v1/admin/import-scraped-listings', {
         method: 'POST',

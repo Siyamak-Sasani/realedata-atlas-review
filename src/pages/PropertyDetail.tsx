@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { getToken } from '../utils/auth';
 
 interface Property {
   id: string | number;
@@ -55,7 +56,7 @@ export default function PropertyDetail() {
 
   const fetchPropertyDetails = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const listingId = id || propertyId;
 
       console.log('Fetching property details for ID:', listingId);

@@ -4,6 +4,7 @@ import { Search, MapPin, Video, Plane } from 'lucide-react';
 import LocationInsightsModal from '../components/LocationInsightsModal';
 import { VideoDiscoveryModal } from '../components/VideoDiscoveryModal';
 import { TravelPlannerModal } from '../components/TravelPlannerModal';
+import { getToken } from '../utils/auth';
 
 interface Unit {
   id: number;
@@ -76,7 +77,7 @@ export default function BuildingDetail() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       // Load project
       const projectRes = await fetch(`/api/v1/admin/projects/${projectId}`, {

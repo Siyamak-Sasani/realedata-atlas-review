@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ContextualTip } from '../components/ContextualTip';
+import { getToken } from '../utils/auth';
 
 interface PreviewData {
   filename: string;
@@ -42,7 +43,7 @@ export default function FlexibleUpload() {
       const formData = new FormData();
       formData.append('file', selectedFile);
       
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/developers/${id}/upload-preview`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
@@ -89,7 +90,7 @@ export default function FlexibleUpload() {
       formData.append('mapping', JSON.stringify(mappings));
       if (saveMappingAs) formData.append('save_mapping_as', saveMappingAs);
       
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/developers/${id}/upload-with-mapping`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },

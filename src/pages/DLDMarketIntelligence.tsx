@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Building2, TrendingUp, DollarSign, Home, BarChart3, RefreshCw, CheckCircle, AlertCircle, Play, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface EnrichmentStats {
   total_properties: number;
@@ -47,7 +48,7 @@ export default function DLDMarketIntelligence() {
   const loadEnrichmentStatus = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/dubai-pulse/enrich/status', {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -80,7 +81,7 @@ export default function DLDMarketIntelligence() {
     setMarketStats(null); // Clear previous results
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       if (!token) {
         toast.error('Please login to access market statistics');
         return;
@@ -133,7 +134,7 @@ export default function DLDMarketIntelligence() {
 
     try {
       setEnriching(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       toast.loading('Starting DLD enrichment job...', { id: 'enrichment' });
 
@@ -180,7 +181,7 @@ export default function DLDMarketIntelligence() {
 
     try {
       setScraping(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       toast.loading('Starting property scraping job...', { id: 'scraping' });
 
@@ -223,7 +224,7 @@ export default function DLDMarketIntelligence() {
 
     try {
       setFetchingDLD(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       toast.loading('Fetching properties from DLD API...', { id: 'dld-fetch' });
 

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { apiService } from '../services/api';
+import { getToken, setToken, removeToken, hasToken } from '../utils/auth';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -10,22 +11,22 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  isAuthenticated: !!localStorage.getItem('token'),
-  token: localStorage.getItem('token'),
+  isAuthenticated: hasToken(),
+  token: getToken(),
 
   login: async (password: string) => {
     const { access_token } = await apiService.login(password);
-    localStorage.setItem('token', access_token);
+    setToken(access_token);
     set({ isAuthenticated: true, token: access_token });
   },
 
   logout: () => {
-    localStorage.removeItem('token');
+    removeToken();
     set({ isAuthenticated: false, token: null });
   },
 
   checkAuth: () => {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     set({ isAuthenticated: !!token, token });
   },
 }));

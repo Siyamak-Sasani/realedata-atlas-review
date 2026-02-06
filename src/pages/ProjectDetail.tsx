@@ -6,6 +6,7 @@ import { VideoDiscoveryModal } from '../components/VideoDiscoveryModal';
 import { TravelPlannerModal } from '../components/TravelPlannerModal';
 import { ProjectDetailsModal } from '../components/ProjectDetailsModal';
 import { MapPin, Video, Plane } from 'lucide-react';
+import { getToken, removeToken } from '../utils/auth';
 
 interface Project {
   id: number;
@@ -60,7 +61,7 @@ export default function ProjectDetail() {
   const loadProject = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       const response = await fetch(`/api/v1/admin/projects/${projectId}`, {
         headers: {
@@ -70,7 +71,7 @@ export default function ProjectDetail() {
 
       if (response.status === 401) {
         console.error('Unauthorized - redirecting to login');
-        localStorage.removeItem('token');
+        removeToken();
         navigate('/login');
         return;
       }
@@ -91,7 +92,7 @@ export default function ProjectDetail() {
 
   const loadAttachments = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/projects/${projectId}/attachments`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -113,7 +114,7 @@ export default function ProjectDetail() {
       formData.append('file_category', category);
       formData.append('developer', project?.name || '');
       
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/projects/${projectId}/attachments`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
@@ -139,7 +140,7 @@ export default function ProjectDetail() {
     if (!confirm('Delete this file?')) return;
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/project-attachments/${attachmentId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -385,7 +386,7 @@ function UnitsTab({ project, developerId }: { project: Project; developerId: str
         setLoading(true);
         const response = await fetch(`/api/v1/admin/projects/${project.id}/units`, {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            'Authorization': `Bearer ${getToken()}`
           }
         });
         
@@ -427,7 +428,7 @@ function UnitsTab({ project, developerId }: { project: Project; developerId: str
       const originalText = button?.textContent || '';
       if (button) button.textContent = '⏳ Generating...';
       
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(
         `/api/v1/reports/generate?property_id=${propertyId}&report_type=quick&language=en`,
         {
@@ -818,7 +819,7 @@ function ProjectInfoTab({ project }: { project: Project }) {
   const loadHistory = async () => {
     try {
       setLoadingHistory(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       const response = await fetch(`/api/v1/admin/projects/${project.id}/notes-history`, {
         headers: {
@@ -827,7 +828,7 @@ function ProjectInfoTab({ project }: { project: Project }) {
       });
 
       if (response.status === 401) {
-        localStorage.removeItem('token');
+        removeToken();
         navigate('/login');
         return;
       }
@@ -853,7 +854,7 @@ function ProjectInfoTab({ project }: { project: Project }) {
         clearTimeout(timeoutRef.current);
       }
       
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       const response = await fetch(`/api/v1/admin/projects/${project.id}`, {
         method: 'PUT',
@@ -1053,7 +1054,7 @@ function BuildingsTab({ projectId }: { projectId: number }) {
         setLoading(true);
         const response = await fetch(`/api/v1/admin/projects/${projectId}/buildings`, {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            'Authorization': `Bearer ${getToken()}`
           }
         });
         
