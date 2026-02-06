@@ -3,8 +3,11 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { DashboardPage } from './pages/DashboardPage';
 import { AddDeveloperPage } from './pages/AddDeveloperPage';
 import { DevelopersPage } from './pages/DevelopersPage';
+import { LoginPage } from './pages/LoginPage';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { useAuthStore } from './store/authStore';
 import NotificationsPanel from './components/NotificationsPanel';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 
 // Lazy load heavy pages for better performance
 const BusinessOverview = lazy(() => import('./pages/BusinessOverview'));
@@ -34,60 +37,8 @@ const SoldPropertiesDashboard = lazy(() => import('./pages/SoldPropertiesDashboa
 const MarketIntelligence = lazy(() => import('./pages/MarketIntelligence'));
 const AnalyticsAPI = lazy(() => import('./pages/AnalyticsAPI'));
 
-// Real auth context using backend JWT
-function useAuth() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return !!localStorage.getItem('token');
-  });
-
-  const login = async (password: string) => {
-    try {
-      const response = await fetch('/api/v1/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password })
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        console.error('Login failed:', error);
-        toast.error('Login failed: ' + (error.detail || 'Invalid credentials'));
-        return false;
-      }
-
-      const data = await response.json();
-      console.log('Login successful:', data.message);
-      
-      // Store JWT token in localStorage
-      localStorage.setItem('token', data.token);
-      setIsAuthenticated(true);
-      return true;
-      
-    } catch (error) {
-      console.error('Login error:', error);
-      toast.error('Login failed. Please try again.');
-      return false;
-    }
-  };
-
-  const logout = async () => {
-    localStorage.removeItem('token');
-    setIsAuthenticated(false);
-  };
-
-  return { isAuthenticated, login, logout };
-}
-
-// Protected Route Component
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  
-  return <>{children}</>;
-}
+// ProtectedRoute and LoginPage are now imported from their respective files
+// Authentication is handled by useAuthStore (Zustand) - single source of truth
 
 // Loading Fallback Component
 function PageLoadingFallback() {
@@ -104,7 +55,7 @@ function PageLoadingFallback() {
 // Sidebar Component with Mobile Support
 function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const location = useLocation();
-  const { logout } = useAuth();
+  const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
   const [toolsOpen, setToolsOpen] = useState(false);
 
@@ -384,82 +335,7 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Login Page
-function LoginPage() {
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const { login, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
-
-  // Redirect if already authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
-    }
-  }, [isAuthenticated, navigate]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    const success = await login(password);
-    if (success) {
-      navigate('/');
-    } else {
-      setError('Invalid password. Check the hint below.');
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full">
-        <div className="text-center mb-8">
-          <div className="inline-flex w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl items-center justify-center text-blue-900 font-bold text-2xl mb-4">
-            UAE
-          </div>
-          <h2 className="text-3xl font-bold text-gray-900">Admin Login</h2>
-          <p className="text-gray-600 mt-2">UAE Property Hub Dashboard</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-              placeholder="Enter admin password"
-              autoComplete="current-password"
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full px-4 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
-}
-
+// NOTE: LoginPage is now imported from pages/LoginPage.tsx
 // NOTE: DevelopersPage has been moved to pages/DevelopersPage.tsx and is imported at the top of this file
 
 // Placeholder pages for other routes

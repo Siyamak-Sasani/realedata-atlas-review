@@ -16,7 +16,7 @@ export function LoginPage() {
 
     try {
       await login(password);
-      navigate('/admin');
+      navigate('/');
     } catch (err) {
       setError('Invalid password');
     } finally {
