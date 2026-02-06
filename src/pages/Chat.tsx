@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { MarkdownMessage } from '../components/MarkdownMessage';
 import { marked } from 'marked';
 import { ContextualTip } from '../components/ContextualTip';
+import { getToken } from '../utils/auth';
 
 interface Message {
   id: string;
@@ -399,7 +400,7 @@ export default function Chat() {
 
   // Poll for background task results
   const pollTaskStatus = async (taskId: string, messageId: string) => {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     const maxAttempts = 60; // Poll for up to 60 seconds
     let attempts = 0;
 
@@ -480,7 +481,7 @@ export default function Chat() {
     setMessages(prev => [...prev, typingMessage]);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('message', message);
       

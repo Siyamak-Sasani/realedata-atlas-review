@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getToken } from '../utils/auth';
 
 interface VelocityMetrics {
   avg_days_on_market: number;
@@ -50,7 +51,7 @@ export default function InventoryVelocity() {
   const loadAnalyticsData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       const [metricsRes, distributionRes, byTypeRes, staleRes] = await Promise.all([
         fetch(`/api/v1/analytics/inventory-velocity?days=${dateRange}`, {

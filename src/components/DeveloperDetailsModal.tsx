@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Loader2, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface DeveloperDetailsModalProps {
   developerId: number;
@@ -48,7 +49,7 @@ export function DeveloperDetailsModal({
       setLoading(true);
       setError(null);
 
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(
         `/api/v1/atlas/developer/${developerId}/details`,
         {

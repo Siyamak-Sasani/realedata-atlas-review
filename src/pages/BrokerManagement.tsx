@@ -2,6 +2,7 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { UserPlus, Mail, Phone, Building2, Shield, Check, X, Ban, CheckCircle, Edit, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface Broker {
   id: number;
@@ -53,7 +54,7 @@ export default function BrokerManagement() {
   const { data: brokersData, isLoading } = useQuery({
     queryKey: ['brokers'],
     queryFn: async () => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/brokers', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -65,7 +66,7 @@ export default function BrokerManagement() {
 
   const addMutation = useMutation({
     mutationFn: async (data: typeof addForm) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/brokers', {
         method: 'POST',
         headers: {
@@ -103,7 +104,7 @@ export default function BrokerManagement() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: typeof editForm }) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}`, {
         method: 'PUT',
         headers: {
@@ -133,7 +134,7 @@ export default function BrokerManagement() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -158,7 +159,7 @@ export default function BrokerManagement() {
 
   const grantFreeMutation = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}/grant-free`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -178,7 +179,7 @@ export default function BrokerManagement() {
 
   const revokeFreeMutation = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}/revoke-free`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -198,7 +199,7 @@ export default function BrokerManagement() {
 
   const activateMutation = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}/activate`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -218,7 +219,7 @@ export default function BrokerManagement() {
 
   const suspendMutation = useMutation({
     mutationFn: async (id: number) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}/suspend`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -241,7 +242,7 @@ export default function BrokerManagement() {
     queryKey: ['broker-permissions', brokerForPermissions?.id],
     queryFn: async () => {
       if (!brokerForPermissions) return null;
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${brokerForPermissions.id}/permissions`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -253,7 +254,7 @@ export default function BrokerManagement() {
 
   const updatePermissionsMutation = useMutation({
     mutationFn: async ({ id, permissions }: { id: number; permissions: any }) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/brokers/${id}/permissions`, {
         method: 'PUT',
         headers: {

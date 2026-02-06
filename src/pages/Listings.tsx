@@ -11,6 +11,7 @@ import KeyboardShortcutsModal from '../components/KeyboardShortcutsModal';
 import { exportToCSV, exportToExcel, formatPropertiesForExport } from '../utils/exportUtils';
 import { apiService } from '../services/api';
 import type { GroupedAreas, DubaiArea } from '../types';
+import { getToken } from '../utils/auth';
 
 interface Listing {
   id: string;
@@ -131,7 +132,7 @@ const Listings = () => {
   const fetchListings = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       const params = new URLSearchParams({
         page: page.toString(),
@@ -227,7 +228,7 @@ const Listings = () => {
     if (!confirm('Are you sure you want to delete this listing?')) return;
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       await axios.delete(`/api/v1/admin/listings/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -295,7 +296,7 @@ const Listings = () => {
 
     try {
       setUploading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('file', selectedFile);
 

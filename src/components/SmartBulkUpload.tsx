@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import axios from 'axios';
+import { getToken } from '../utils/auth';
 
 const SmartBulkUpload = () => {
   const [files, setFiles] = useState<File[]>([]);
@@ -19,7 +20,7 @@ const SmartBulkUpload = () => {
 
   const loadSupportedFormats = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await axios.get('/api/admin/supported-formats', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -105,7 +106,7 @@ const SmartBulkUpload = () => {
         setProgress(prev => Math.min(prev + progressIncrement, 90));
       }, files.length > 50 ? 2000 : 500); // Slower updates for large batches
 
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       console.log(`📤 Uploading ${files.length} files to Atlas AI...`);
       
@@ -187,7 +188,7 @@ const SmartBulkUpload = () => {
         setProgress(prev => Math.min(prev + 5, 95));
       }, 1000);
 
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await axios.post(
         `/api/admin/universal-parse-and-import?dry_run=false&min_confidence=${minConfidence}`,
         formData,

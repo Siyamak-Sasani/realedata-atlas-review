@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Loader2, AlertCircle, CheckCircle, XCircle, MapPin, Home, DollarSign, Calendar } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface ProjectDetailsModalProps {
   projectId: number;
@@ -70,7 +71,7 @@ export function ProjectDetailsModal({
       setLoading(true);
       setError(null);
 
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(
         `/api/v1/atlas/project/${projectId}/details`,
         {

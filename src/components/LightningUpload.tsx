@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getToken } from '../utils/auth';
 
 interface PropertyQuickAdd {
   asking_price: number;
@@ -40,7 +41,7 @@ export default function LightningUpload() {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify(property)
       });

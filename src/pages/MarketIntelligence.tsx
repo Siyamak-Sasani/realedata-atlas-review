@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 import {
   Loader2,
   TrendingUp,
@@ -99,7 +100,7 @@ export default function MarketIntelligence() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const headers = { Authorization: `Bearer ${token}` };
 
       const [reportRes, movementsRes] = await Promise.all([

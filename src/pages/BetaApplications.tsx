@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { UserPlus, Mail, Phone, Building2, Clock, CheckCircle, XCircle, Eye, Crown } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface BetaApplication {
   id: number;
@@ -30,7 +31,7 @@ export default function BetaApplications() {
 
   const loadApplications = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/beta-applications', {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -56,7 +57,7 @@ export default function BetaApplications() {
     if (!confirm(`Are you sure you want to ${action} this application?`)) return;
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/beta-applications/${appId}`, {
         method: 'PUT',
         headers: {
@@ -87,7 +88,7 @@ export default function BetaApplications() {
 
     setCreating(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/brokers', {
         method: 'POST',
         headers: {

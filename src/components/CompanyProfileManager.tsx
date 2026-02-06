@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Upload, Link, Edit, FileText, X, Loader } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface CompanyProfileManagerProps {
   developerId: number;
@@ -48,7 +49,7 @@ export function CompanyProfileManager({ developerId, developerName, onClose, onS
 
   const loadCurrentProfile = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/developers/${developerId}/profile`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -79,7 +80,7 @@ export function CompanyProfileManager({ developerId, developerName, onClose, onS
 
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('file', pdfFile);
 
@@ -115,7 +116,7 @@ export function CompanyProfileManager({ developerId, developerName, onClose, onS
 
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/admin/developers/${developerId}/import-from-website`, {
         method: 'POST',
         headers: {
@@ -147,7 +148,7 @@ export function CompanyProfileManager({ developerId, developerName, onClose, onS
   const handleManualUpdate = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       // Build request body with only non-empty fields
       const requestBody: any = {};
@@ -188,7 +189,7 @@ export function CompanyProfileManager({ developerId, developerName, onClose, onS
 
   const downloadPdf = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch(`/api/v1/developers/${developerId}/profile-pdf`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });

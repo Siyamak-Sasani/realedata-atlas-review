@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Plane, Hotel, Calendar, MapPin, DollarSign, Clock, Users, Loader2 } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 interface TravelPlannerModalProps {
   isOpen: boolean;
@@ -79,7 +80,7 @@ export const TravelPlannerModal: React.FC<TravelPlannerModalProps> = ({
     setError(null);
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/travel-planner', {
         method: 'POST',
         headers: {

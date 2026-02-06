@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Search } from 'lucide-react';
 import { CompanyProfileManager } from '../components/CompanyProfileManager';
 import { DeveloperDetailsModal } from '../components/DeveloperDetailsModal';
+import { getToken } from '../utils/auth';
 
 interface Developer {
   id: number;
@@ -107,7 +108,7 @@ function DeveloperDetailPage() {
   const loadDeveloperData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
 
       // Fetch developer details (required)
       const devResponse = await fetch(`/api/v1/developers/${id}`, {
@@ -202,7 +203,7 @@ function DeveloperDetailPage() {
     e.preventDefault();
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('name', editForm.name);
       formData.append('tier', editForm.tier.toString());

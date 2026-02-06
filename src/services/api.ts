@@ -10,23 +10,26 @@ import type {
   GroupedAreas,
   AreasListResponse
 } from '../types';
+import { getToken, removeToken, getAuthHeader, isUsingCookieAuth } from '../utils/auth';
 
 class ApiService {
   private api: AxiosInstance;
-  
+
   constructor() {
     this.api = axios.create({
       baseURL: '/api/v1',
       headers: {
         'Content-Type': 'application/json',
       },
+      // Enable credentials for httpOnly cookie auth
+      withCredentials: isUsingCookieAuth(),
     });
 
-    // Add auth token to requests
+    // Add auth token to requests (localStorage mode only)
     this.api.interceptors.request.use((config) => {
-      const token = localStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+      const authHeader = getAuthHeader();
+      if (authHeader) {
+        config.headers.Authorization = authHeader;
       }
       return config;
     });
@@ -36,7 +39,7 @@ class ApiService {
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
-          localStorage.removeItem('token');
+          removeToken();
           window.location.href = '/admin/login';
         }
         return Promise.reject(error);

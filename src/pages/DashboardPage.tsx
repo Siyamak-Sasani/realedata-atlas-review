@@ -7,6 +7,7 @@ import { ContextualTip } from '../components/ContextualTip';
 import { OnboardingTour } from '../components/OnboardingTour';
 import type { TourStep } from '../components/OnboardingTour';
 import { Building2, Home, TrendingUp, Sparkles, Download, Trash2, RefreshCw, AlertTriangle } from 'lucide-react';
+import { getToken } from '../utils/auth';
 
 export function DashboardPage() {
   const [showWipeDialog, setShowWipeDialog] = useState(false);
@@ -24,7 +25,7 @@ export function DashboardPage() {
 
   const handleExportSuspicious = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/suspicious-properties/export', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -56,7 +57,7 @@ export function DashboardPage() {
     
     setIsWiping(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/wipe-properties', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }

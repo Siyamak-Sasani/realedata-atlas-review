@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getToken } from '../utils/auth';
 
 interface DeveloperPerformance {
   id: number;
@@ -33,7 +34,7 @@ export default function DeveloperAnalytics() {
   const loadAnalytics = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = getToken();
       
       const response = await fetch(`/api/v1/analytics/developers/overview?days=${dateRange}`, {
         headers: { 'Authorization': `Bearer ${token}` }

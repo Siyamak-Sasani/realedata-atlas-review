@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface Notification {
   id: string;
@@ -42,7 +43,7 @@ export const useWebSocket = (userId: string): UseWebSocketReturn => {
     }
     
     // Get JWT token from localStorage
-    const token = localStorage.getItem('token');
+    const token = getToken();
     if (!token) {
       console.warn('Cannot connect WebSocket: No auth token');
       return;

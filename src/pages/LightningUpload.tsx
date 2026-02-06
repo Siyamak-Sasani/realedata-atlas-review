@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface UploadResult {
   success: boolean;
@@ -49,7 +50,7 @@ export default function LightningUpload() {
       if (developer) formData.append('developer_name', developer);
       if (project) formData.append('project_name', project);
 
-      const token = localStorage.getItem('token');
+      const token = getToken();
       if (!token) {
         toast.error('Not authenticated. Please log in again.');
         setUploading(false);

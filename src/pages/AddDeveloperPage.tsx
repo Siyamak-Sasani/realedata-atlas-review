@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { getToken } from '../utils/auth';
 
 export function AddDeveloperPage() {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export function AddDeveloperPage() {
 
   const addMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const fd = new FormData();
       fd.append('name', data.name);
       fd.append('tier', data.tier);

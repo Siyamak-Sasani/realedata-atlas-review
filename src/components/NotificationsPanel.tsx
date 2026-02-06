@@ -10,6 +10,7 @@ import { useWebSocket } from '../hooks/useWebSocket.tsx';
 import { Bell, X, Check, Trash2 } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 interface NotificationsPanelProps {
   userId: string;
@@ -24,7 +25,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ userId }
     
     // Also call API to persist
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       await axios.post(
         `/api/notifications/${notificationId}/read`,
         {},
@@ -39,7 +40,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ userId }
     clearNotification(notificationId);
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       await axios.delete(
         `/api/notifications/${notificationId}`,
         { headers: { 'Authorization': `Bearer ${token}` } }
@@ -54,7 +55,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ userId }
     notifications.forEach(n => markAsRead(n.id));
     
     try {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       await axios.post(
         '/api/notifications/mark-all-read',
         {},

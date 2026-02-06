@@ -2,6 +2,7 @@ import { useState, Component } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { getToken } from '../utils/auth';
 
 // Error Boundary to catch render crashes
 class OutreachErrorBoundary extends Component<
@@ -60,7 +61,7 @@ function DeveloperOutreachContent() {
   const { data: outreach = [], isLoading, error, isError } = useQuery({
     queryKey: ['developer-outreach'],
     queryFn: async () => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const response = await fetch('/api/v1/admin/developer-outreach', {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -90,7 +91,7 @@ function DeveloperOutreachContent() {
 
   const createMutation = useMutation({
     mutationFn: async (data: Partial<DeveloperOutreach>) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const params = new URLSearchParams();
       if (data.developer_name) params.append('developer_name', data.developer_name);
       if (data.contact_email) params.append('contact_email', data.contact_email);
@@ -117,7 +118,7 @@ function DeveloperOutreachContent() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: Partial<DeveloperOutreach> & { id: number }) => {
-      const token = localStorage.getItem('token');
+      const token = getToken();
       const params = new URLSearchParams();
       if (data.developer_name) params.append('developer_name', data.developer_name);
       if (data.contact_email) params.append('contact_email', data.contact_email);
