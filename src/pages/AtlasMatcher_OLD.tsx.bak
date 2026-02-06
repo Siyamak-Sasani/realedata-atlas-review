@@ -1,0 +1,520 @@
+import React, { useState } from 'react';
+import { Loader2, Search, MapPin, Bed, Bath, Square, DollarSign, TrendingUp, Clock, Star } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+interface BuyerRequirements {
+  budget_min: number;
+  budget_max: number;
+  bedrooms: number;
+  locations: string[];
+  property_types?: string[];
+  must_haves?: string[];
+  timeline?: string;
+  investment_goal?: string;
+}
+
+interface PropertyMatch {
+  property_id: string;
+  match_score: number;
+  reasons: string[];
+  highlights: string[];
+  cautions?: string[];
+  building_name?: string;
+  unit_code?: string;
+  price_aed?: number;
+  total_area?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  location?: string;
+  developer?: string;
+  price_per_sqft?: number;
+  handover_date?: string;
+  investment_score?: number;
+}
+
+interface MatchResults {
+  matches: PropertyMatch[];
+  total_analyzed: number;
+  processing_time_ms: number;
+  powered_by: string;
+}
+
+const AtlasMatcher: React.FC = () => {
+  const [requirements, setRequirements] = useState<BuyerRequirements>({
+    budget_min: 2000000,
+    budget_max: 3000000,
+    bedrooms: 2,
+    locations: ['Dubai Marina'],
+    property_types: ['Apartment'],
+    must_haves: [],
+    timeline: 'flexible',
+    investment_goal: 'balanced'
+  });
+
+  const [results, setResults] = useState<MatchResults | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [selectedLocations, setSelectedLocations] = useState<string[]>(['Dubai Marina']);
+
+  const dubaiAreas = [
+    'Dubai Marina',
+    'Downtown Dubai',
+    'Jumeirah Beach Residence',
+    'Business Bay',
+    'Jumeirah Lakes Towers',
+    'Dubai Silicon Oasis',
+    'Jumeirah Village Circle',
+    'Palm Jumeirah',
+    'Dubai Hills',
+    'Arabian Ranches',
+    'Dubai Sports City',
+    'Dubai Investment Park',
+    'International City',
+    'Discovery Gardens',
+    'Dubai Production City'
+  ];
+
+  const propertyTypes = ['Apartment', 'Villa', 'Townhouse', 'Penthouse'];
+  const mustHaveFeatures = ['Sea View', 'Near Metro', 'Good Schools Nearby', 'Ready Now', 'Flexible Payment Plan'];
+  const timelines = [
+    { value: 'ready_now', label: 'Ready Now' },
+    { value: '6_months', label: 'Within 6 Months' },
+    { value: '1_year', label: 'Within 1 Year' },
+    { value: 'flexible', label: 'Flexible' }
+  ];
+  const investmentGoals = [
+    { value: 'rental_income', label: 'Rental Income' },
+    { value: 'appreciation', label: 'Capital Appreciation' },
+    { value: 'balanced', label: 'Balanced' },
+    { value: 'low_risk', label: 'Low Risk' }
+  ];
+
+  const handleLocationToggle = (location: string) => {
+    setSelectedLocations(prev => 
+      prev.includes(location) 
+        ? prev.filter(l => l !== location)
+        : [...prev, location]
+    );
+    setRequirements(prev => ({ ...prev, locations: selectedLocations }));
+  };
+
+  const handleMustHaveToggle = (feature: string) => {
+    setRequirements(prev => ({
+      ...prev,
+      must_haves: prev.must_haves?.includes(feature)
+        ? prev.must_haves.filter(f => f !== feature)
+        : [...(prev.must_haves || []), feature]
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setResults(null);
+
+    try {
+      const finalRequirements = {
+        ...requirements,
+        locations: selectedLocations
+      };
+
+      const response = await fetch('/api/v1/atlas/matcher/find-matches', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify(finalRequirements)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setResults(data);
+      toast.success(`Found ${data.matches.length} perfect matches!`);
+    } catch (error) {
+      console.error('Atlas Matcher error:', error);
+      toast.error('Failed to find matches. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-AE', {
+      style: 'currency',
+      currency: 'AED',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(price);
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return 'text-green-600 bg-green-100';
+    if (score >= 80) return 'text-blue-600 bg-blue-100';
+    if (score >= 70) return 'text-yellow-600 bg-yellow-100';
+    return 'text-red-600 bg-red-100';
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="text-center space-y-2">
+        <h1 className="text-3xl font-bold text-gray-900">🎯 Atlas Matcher</h1>
+        <p className="text-lg text-gray-600">
+          Find perfect property matches in seconds using AI-powered analysis
+        </p>
+        <div className="flex items-center justify-center space-x-4 text-sm text-gray-500">
+          <span className="flex items-center">
+            <Clock className="w-4 h-4 mr-1" />
+            &lt; 5 seconds
+          </span>
+          <span className="flex items-center">
+            <TrendingUp className="w-4 h-4 mr-1" />
+            200k+ properties
+          </span>
+          <span className="flex items-center">
+            <Star className="w-4 h-4 mr-1" />
+            TOP 10 matches
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Requirements Form */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Search className="w-5 h-5 mr-2" />
+              Buyer Requirements
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Budget Range */}
+              <div className="space-y-2">
+                <Label>Budget Range (AED)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    placeholder="Min Budget"
+                    value={requirements.budget_min}
+                    onChange={(e) => setRequirements(prev => ({ 
+                      ...prev, 
+                      budget_min: parseInt(e.target.value) || 0 
+                    }))}
+                    min="0"
+                  />
+                  <Input
+                    type="number"
+                    placeholder="Max Budget"
+                    value={requirements.budget_max}
+                    onChange={(e) => setRequirements(prev => ({ 
+                      ...prev, 
+                      budget_max: parseInt(e.target.value) || 0 
+                    }))}
+                    min="0"
+                  />
+                </div>
+              </div>
+
+              {/* Bedrooms */}
+              <div className="space-y-2">
+                <Label>Bedrooms</Label>
+                <Select 
+                  value={requirements.bedrooms.toString()} 
+                  onValueChange={(value) => setRequirements(prev => ({ 
+                    ...prev, 
+                    bedrooms: parseInt(value) 
+                  }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0">Studio</SelectItem>
+                    <SelectItem value="1">1 Bedroom</SelectItem>
+                    <SelectItem value="2">2 Bedrooms</SelectItem>
+                    <SelectItem value="3">3 Bedrooms</SelectItem>
+                    <SelectItem value="4">4 Bedrooms</SelectItem>
+                    <SelectItem value="5">5+ Bedrooms</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Locations */}
+              <div className="space-y-2">
+                <Label>Preferred Locations</Label>
+                <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
+                  {dubaiAreas.map((area) => (
+                    <div key={area} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={area}
+                        checked={selectedLocations.includes(area)}
+                        onCheckedChange={() => handleLocationToggle(area)}
+                      />
+                      <Label htmlFor={area} className="text-sm">{area}</Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Property Types */}
+              <div className="space-y-2">
+                <Label>Property Types</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {propertyTypes.map((type) => (
+                    <div key={type} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={type}
+                        checked={requirements.property_types?.includes(type) || false}
+                        onCheckedChange={(checked) => {
+                          setRequirements(prev => ({
+                            ...prev,
+                            property_types: checked
+                              ? [...(prev.property_types || []), type]
+                              : prev.property_types?.filter(t => t !== type) || []
+                          }));
+                        }}
+                      />
+                      <Label htmlFor={type} className="text-sm">{type}</Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Must-Have Features */}
+              <div className="space-y-2">
+                <Label>Must-Have Features</Label>
+                <div className="space-y-2">
+                  {mustHaveFeatures.map((feature) => (
+                    <div key={feature} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={feature}
+                        checked={requirements.must_haves?.includes(feature) || false}
+                        onCheckedChange={() => handleMustHaveToggle(feature)}
+                      />
+                      <Label htmlFor={feature} className="text-sm">{feature}</Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Timeline */}
+              <div className="space-y-2">
+                <Label>Timeline</Label>
+                <Select 
+                  value={requirements.timeline} 
+                  onValueChange={(value) => setRequirements(prev => ({ 
+                    ...prev, 
+                    timeline: value 
+                  }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {timelines.map((timeline) => (
+                      <SelectItem key={timeline.value} value={timeline.value}>
+                        {timeline.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Investment Goal */}
+              <div className="space-y-2">
+                <Label>Investment Goal</Label>
+                <Select 
+                  value={requirements.investment_goal} 
+                  onValueChange={(value) => setRequirements(prev => ({ 
+                    ...prev, 
+                    investment_goal: value 
+                  }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {investmentGoals.map((goal) => (
+                      <SelectItem key={goal.value} value={goal.value}>
+                        {goal.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Submit Button */}
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={loading}
+                size="lg"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Analyzing 200,000+ Properties...
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-4 h-4 mr-2" />
+                    Find Perfect Matches
+                  </>
+                )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Results */}
+        <div className="space-y-4">
+          {results && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>🎯 TOP {results.matches.length} PERFECT MATCHES</span>
+                  <Badge variant="secondary">
+                    {results.processing_time_ms}ms
+                  </Badge>
+                </CardTitle>
+                <p className="text-sm text-gray-600">
+                  Analyzed {results.total_analyzed.toLocaleString()} properties
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {results.matches.map((match, index) => (
+                  <Card key={match.property_id} className="border-l-4 border-l-blue-500">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Badge className="bg-blue-100 text-blue-800">
+                            #{index + 1}
+                          </Badge>
+                          <Badge className={getScoreColor(match.match_score)}>
+                            {match.match_score}% Match
+                          </Badge>
+                        </div>
+                        {match.investment_score && (
+                          <Badge variant="outline">
+                            Investment: {match.investment_score}/100
+                          </Badge>
+                        )}
+                      </div>
+
+                      <h3 className="font-semibold text-lg mb-2">
+                        {match.building_name}, Unit {match.unit_code}
+                      </h3>
+
+                      <div className="grid grid-cols-2 gap-4 mb-3">
+                        <div className="flex items-center text-sm text-gray-600">
+                          <DollarSign className="w-4 h-4 mr-1" />
+                          {match.price_aed ? formatPrice(match.price_aed) : 'N/A'}
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600">
+                          <Square className="w-4 h-4 mr-1" />
+                          {match.total_area} sqft
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600">
+                          <Bed className="w-4 h-4 mr-1" />
+                          {match.bedrooms} Beds
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600">
+                          <Bath className="w-4 h-4 mr-1" />
+                          {match.bathrooms} Baths
+                        </div>
+                      </div>
+
+                      <div className="flex items-center text-sm text-gray-600 mb-3">
+                        <MapPin className="w-4 h-4 mr-1" />
+                        {match.location} • {match.developer}
+                      </div>
+
+                      {match.price_per_sqft && (
+                        <div className="text-sm text-gray-600 mb-3">
+                          Price per sqft: {match.price_per_sqft.toLocaleString()} AED
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        <h4 className="font-medium text-sm">🎯 Why This is Perfect:</h4>
+                        <ul className="text-sm text-gray-600 space-y-1">
+                          {match.reasons.map((reason, idx) => (
+                            <li key={idx} className="flex items-start">
+                              <span className="text-green-500 mr-2">•</span>
+                              {reason}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {match.highlights && match.highlights.length > 0 && (
+                        <div className="mt-3">
+                          <h4 className="font-medium text-sm">✨ Key Highlights:</h4>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {match.highlights.map((highlight, idx) => (
+                              <Badge key={idx} variant="outline" className="text-xs">
+                                {highlight}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {match.cautions && match.cautions.length > 0 && (
+                        <div className="mt-3">
+                          <h4 className="font-medium text-sm text-orange-600">⚠️ Considerations:</h4>
+                          <ul className="text-sm text-orange-600 space-y-1">
+                            {match.cautions.map((caution, idx) => (
+                              <li key={idx} className="flex items-start">
+                                <span className="mr-2">•</span>
+                                {caution}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="flex space-x-2 mt-4">
+                        <Button size="sm" variant="outline">
+                          View Details
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          Share with Client
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          Ask Atlas About This
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {!results && !loading && (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <div className="text-gray-400 mb-4">
+                  <Search className="w-12 h-12 mx-auto" />
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  Ready to Find Perfect Matches?
+                </h3>
+                <p className="text-gray-600">
+                  Fill in the buyer requirements and click "Find Perfect Matches" to get AI-powered property recommendations.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AtlasMatcher;

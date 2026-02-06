@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ai-primary: #6366f1;
+  --ai-secondary: #8b5cf6;
+  --ai-accent: #06b6d4;
+  --ai-glow: rgba(99, 102, 241, 0.5);
+  --ai-bg-dark: #0f172a;
+  --ai-bg-card: rgba(30, 41, 59, 0.5);
+  --ai-border: rgba(148, 163, 184, 0.1);
+  --ai-text-primary: #f1f5f9;
+  --ai-text-secondary: #94a3b8;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px var(--ai-glow), 0 0 40px rgba(99, 102, 241, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px var(--ai-glow), 0 0 60px rgba(99, 102, 241, 0.5);
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.ai-card {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  transition: all 0.3s ease;
+}
+
+.ai-card:hover {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(99, 102, 241, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+}
+
+.ai-gradient-text {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+.ai-gradient-border {
+  position: relative;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border: 1px solid transparent;
+}
+
+.ai-gradient-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.3;
+}
+
+.ai-glow-effect {
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.3), 0 0 40px rgba(139, 92, 246, 0.2);
+}
+
+.ai-glow-effect-strong {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.glassmorphism {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glassmorphism-dark {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.ai-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+.tier-gold {
+  border-left: 4px solid #D4AF37;
+}
+
+.tier-silver {
+  border-left: 4px solid #9ca3af;
+}
+
+.tier-bronze {
+  border-left: 4px solid #ea580c;
+}
+
+.ai-icon-glow {
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+/* Mobile Optimizations */
+@media (max-width: 768px) {
+  /* Reduce blur intensity for better mobile performance */
+  .ai-card {
+    backdrop-filter: blur(8px);
+  }
+  
+  .glassmorphism, .glassmorphism-dark {
+    backdrop-filter: blur(8px);
+  }
+
+  /* Adjust glow effects for mobile */
+  .ai-glow-effect {
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.2), 0 0 30px rgba(139, 92, 246, 0.1);
+  }
+
+  /* Touch-friendly interactions - larger tap targets */
+  .ai-card {
+    min-height: 48px;
+  }
+
+  /* Reduce animation intensity on mobile */
+  .ai-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 20px rgba(99, 102, 241, 0.15);
+  }
+
+  /* Optimize gradient animations */
+  .ai-gradient-text {
+    animation-duration: 4s; /* Slower for battery savings */
+  }
+
+  /* Better mobile typography */
+  .ai-mobile-title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .ai-mobile-subtitle {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  /* Mobile spacing utilities */
+  .ai-mobile-px {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .ai-mobile-py {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  /* Mobile grid adjustments */
+  .ai-mobile-grid-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .ai-mobile-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Reduce gap on mobile */
+  .ai-mobile-gap {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Extra small screens - even more optimized */
+  .ai-card {
+    backdrop-filter: blur(6px);
+  }
+
+  .ai-glow-effect-strong {
+    animation: none; /* Disable glow animation on small screens */
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+  }
+
+  /* Smaller padding on mobile */
+  .ai-mobile-compact {
+    padding: 0.75rem;
+  }
+
+  /* Stack elements vertically */
+  .ai-mobile-stack {
+    flex-direction: column;
+  }
+
+  /* Full width buttons on mobile */
+  .ai-mobile-full {
+    width: 100%;
+  }
+}

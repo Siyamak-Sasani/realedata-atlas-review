@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Notification Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        #status {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .disconnected {
+            background: #fff3cd;
+            color: #856404;
+        }
+        #messages {
+            margin-top: 20px;
+        }
+        .message {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .message strong {
+            display: block;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .message small {
+            color: #666;
+            font-size: 12px;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 10px;
+            border-left: 4px solid #2196F3;
+            margin: 20px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔔 WebSocket Notification Test</h1>
+    
+    <div class="info">
+        <strong>Instructions:</strong>
+        <ol>
+            <li>This page will attempt to connect to <code>ws://localhost:8000/ws/test_user</code></li>
+            <li>Make sure the backend (main.py) is running on port 8000</li>
+            <li>You need a valid JWT token to connect</li>
+            <li>If connection fails, check browser console (F12) for errors</li>
+        </ol>
+    </div>
+    
+    <div id="status" class="connecting">⏳ Connecting to WebSocket...</div>
+    
+    <div style="margin: 20px 0;">
+        <button id="reconnectBtn" disabled>🔄 Reconnect</button>
+        <button id="pingBtn" disabled>📡 Send Ping</button>
+        <button id="clearBtn">🗑️ Clear Messages</button>
+    </div>
+    
+    <h2>📬 Received Notifications:</h2>
+    <div id="messages"></div>
+    
+    <script>
+        let ws = null;
+        const statusDiv = document.getElementById('status');
+        const messagesDiv = document.getElementById('messages');
+        const reconnectBtn = document.getElementById('reconnectBtn');
+        const pingBtn = document.getElementById('pingBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        
+        // For testing, we'll use a fake token (in production, get from localStorage)
+        const token = localStorage.getItem('token') || 'test_token';
+        const userId = "test_user";
+        
+        function connect() {
+            const wsUrl = `ws://localhost:8000/ws/${userId}?token=${token}`;
+            console.log('Connecting to:', wsUrl);
+            
+            statusDiv.textContent = '⏳ Connecting to WebSocket...';
+            statusDiv.className = 'connecting';
+            
+            try {
+                ws = new WebSocket(wsUrl);
+                
+                ws.onopen = () => {
+                    statusDiv.textContent = '✅ Connected to WebSocket Server!';
+                    statusDiv.className = 'connected';
+                    reconnectBtn.disabled = true;
+                    pingBtn.disabled = false;
+                    console.log('✅ WebSocket connected');
+                    
+                    addMessage({
+                        type: 'system',
+                        title: 'Connection Established',
+                        message: 'Successfully connected to WebSocket server',
+                        timestamp: new Date().toISOString()
+                    });
+                };
+                
+                ws.onmessage = (event) => {
+                    console.log('📬 Message received:', event.data);
+                    
+                    try {
+                        const notification = JSON.parse(event.data);
+                        addMessage(notification);
+                    } catch (e) {
+                        console.error('Error parsing message:', e);
+                        addMessage({
+                            type: 'error',
+                            title: 'Parse Error',
+                            message: event.data,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    statusDiv.textContent = '❌ WebSocket Connection Error';
+                    statusDiv.className = 'error';
+                    reconnectBtn.disabled = false;
+                    pingBtn.disabled = true;
+                    console.error('❌ WebSocket error:', error);
+                    
+                    addMessage({
+                        type: 'error',
+                        title: 'Connection Error',
+                        message: 'Failed to connect to WebSocket server. Check console for details.',
+                        timestamp: new Date().toISOString()
+                    });
+                };
+                
+                ws.onclose = (event) => {
+                    statusDiv.textContent = `⚠️ WebSocket Disconnected (Code: ${event.code})`;
+                    statusDiv.className = 'disconnected';
+                    reconnectBtn.disabled = false;
+                    pingBtn.disabled = true;
+                    console.log('⚠️ WebSocket closed:', event.code, event.reason);
+                    
+                    addMessage({
+                        type: 'warning',
+                        title: 'Connection Closed',
+                        message: `Connection closed with code ${event.code}. ${event.reason || 'No reason provided.'}`,
+                        timestamp: new Date().toISOString()
+                    });
+                };
+            } catch (error) {
+                statusDiv.textContent = '❌ Failed to Create WebSocket';
+                statusDiv.className = 'error';
+                reconnectBtn.disabled = false;
+                console.error('❌ WebSocket creation failed:', error);
+            }
+        }
+        
+        function addMessage(notification) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message';
+            
+            const icon = {
+                'new_property': '🏢',
+                'property_sold': '💰',
+                'import_complete': '✅',
+                'import_error': '❌',
+                'system_alert': '⚠️',
+                'system': '🔔',
+                'error': '❌',
+                'warning': '⚠️',
+                'message': '💬'
+            }[notification.type] || '📬';
+            
+            msgDiv.innerHTML = `
+                <strong>${icon} ${notification.title || 'Notification'}</strong>
+                <div style="margin: 10px 0; color: #555;">${notification.message || 'No message'}</div>
+                <small>📅 ${new Date(notification.timestamp).toLocaleString()}</small>
+                ${notification.data ? `<div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 4px; font-size: 12px;"><strong>Data:</strong> <code>${JSON.stringify(notification.data, null, 2)}</code></div>` : ''}
+            `;
+            
+            messagesDiv.insertBefore(msgDiv, messagesDiv.firstChild);
+        }
+        
+        function sendPing() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'ping' }));
+                console.log('📡 Ping sent');
+            }
+        }
+        
+        reconnectBtn.onclick = connect;
+        pingBtn.onclick = sendPing;
+        clearBtn.onclick = () => {
+            messagesDiv.innerHTML = '';
+        };
+        
+        // Auto-connect on load
+        connect();
+    </script>
+</body>
+</html>
+
+
+
